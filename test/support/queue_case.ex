@@ -22,7 +22,7 @@ defmodule JobQueue.QueueCase do
   end
 
   @doc "Spustí instanci fronty pod supervizorem testu."
-  def start_queue(queue, dir, opts \ []) do
+  def start_queue(queue, dir, opts \\ []) do
     defaults = [
       name: queue,
       data_dir: dir,
@@ -34,7 +34,7 @@ defmodule JobQueue.QueueCase do
   end
 
   @doc "Opakovaně volá `fun`, dokud nevrátí pravdivou hodnotu (nebo vyprší čas)."
-  def eventually(fun, timeout \ 3_000) do
+  def eventually(fun, timeout \\ 3_000) do
     deadline = System.monotonic_time(:millisecond) + timeout
     poll(fun, deadline)
   end
@@ -55,7 +55,7 @@ defmodule JobQueue.QueueCase do
   end
 
   @doc "Počká, až bude úloha v daném stavu, a vrátí ji."
-  def await_state(queue, id, state, timeout \ 3_000) do
+  def await_state(queue, id, state, timeout \\ 3_000) do
     eventually(
       fn ->
         case JobQueue.get(id, queue) do

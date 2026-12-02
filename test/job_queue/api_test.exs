@@ -13,7 +13,7 @@ defmodule JobQueue.APITest do
     {:ok, opts: API.init(queue: q, workers: %{"echo" => Echo, "flaky" => Flaky})}
   end
 
-  defp request(method, path, body \ nil, opts) do
+  defp request(method, path, body \\ nil, opts) do
     conn =
       case body do
         nil -> conn(method, path)

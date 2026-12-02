@@ -30,7 +30,7 @@ defmodule JobQueue.Telemetry do
 
   @doc "Připojí jednoduchý handler, který eventy loguje přes `Logger`."
   @spec attach_logger(term()) :: :ok | {:error, :already_exists}
-  def attach_logger(handler_id \ "job-queue-logger") do
+  def attach_logger(handler_id \\ "job-queue-logger") do
     :telemetry.attach_many(handler_id, @events, &__MODULE__.log_event/4, nil)
   end
 

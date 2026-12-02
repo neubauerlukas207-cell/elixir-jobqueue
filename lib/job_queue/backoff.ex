@@ -16,7 +16,7 @@ defmodule JobQueue.Backoff do
       [100, 200, 400, 800, 1000]
   """
   @spec delay(pos_integer(), opts()) :: non_neg_integer()
-  def delay(attempt, opts \ []) when is_integer(attempt) and attempt >= 1 do
+  def delay(attempt, opts \\ []) when is_integer(attempt) and attempt >= 1 do
     base = Keyword.get(opts, :base_ms, 1_000)
     max = Keyword.get(opts, :max_ms, 300_000)
     jitter = Keyword.get(opts, :jitter, 0.0)
