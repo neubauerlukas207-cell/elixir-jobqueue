@@ -3,12 +3,14 @@ defmodule JobQueue.Application do
 
   use Application
 
+  alias JobQueue.Telemetry
+
   require Logger
 
   @impl true
   def start(_type, _args) do
     env = Application.get_all_env(:job_queue)
-    if env[:log_events], do: JobQueue.Telemetry.attach_logger()
+    if env[:log_events], do: Telemetry.attach_logger()
 
     queue_opts = [
       name: JobQueue,

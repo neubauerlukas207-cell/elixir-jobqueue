@@ -6,6 +6,8 @@ defmodule JobQueue.QueueCase do
 
   use ExUnit.CaseTemplate
 
+  alias JobQueue.Telemetry
+
   using do
     quote do
       import JobQueue.QueueCase
@@ -72,7 +74,7 @@ defmodule JobQueue.QueueCase do
 
     :telemetry.attach_many(
       handler,
-      JobQueue.Telemetry.events(),
+      Telemetry.events(),
       fn event, measurements, meta, _config ->
         if meta.queue == queue, do: send(test, {:telemetry, event, measurements, meta})
       end,
