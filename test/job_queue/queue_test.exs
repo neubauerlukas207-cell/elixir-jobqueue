@@ -26,7 +26,8 @@ defmodule JobQueue.QueueTest do
       {:ok, done} = JobQueue.enqueue(Echo, %{}, queue: q)
       await_state(q, done.id, :completed)
 
-      assert %{scheduled: 1, completed: 1, dead: 0, workers: 3, idle_workers: 3} = JobQueue.stats(q)
+      assert %{scheduled: 1, completed: 1, dead: 0, workers: 3, idle_workers: 3} =
+               JobQueue.stats(q)
     end
 
     test "neznámé id vrátí :not_found", %{queue: q, dir: dir} do
@@ -44,7 +45,8 @@ defmodule JobQueue.QueueTest do
       assert_receive {:gate_ready, gate}
 
       for {tag, priority} <- [a: 5, b: 1, c: 9, d: 1, e: 0, f: 5] do
-        {:ok, _job} = JobQueue.enqueue(Notify, %{pid: self(), tag: tag}, queue: q, priority: priority)
+        {:ok, _job} =
+          JobQueue.enqueue(Notify, %{pid: self(), tag: tag}, queue: q, priority: priority)
       end
 
       send(gate, :open)
@@ -54,8 +56,13 @@ defmodule JobQueue.QueueTest do
 
     test "naplánovaná úloha nepoběží dřív, než je její čas", %{queue: q, dir: dir} do
       start_queue(q, dir)
-      {:ok, later} = JobQueue.enqueue(Notify, %{pid: self(), tag: :later}, queue: q, schedule_in: 300)
-      {:ok, _soon} = JobQueue.enqueue(Notify, %{pid: self(), tag: :soon}, queue: q, schedule_in: 100)
+
+      {:ok, later} =
+        JobQueue.enqueue(Notify, %{pid: self(), tag: :later}, queue: q, schedule_in: 300)
+
+      {:ok, _soon} =
+        JobQueue.enqueue(Notify, %{pid: self(), tag: :soon}, queue: q, schedule_in: 100)
+
       assert later.state == :scheduled
 
       refute_receive {:ran, _tag, _attempt, _pid}, 80
@@ -81,7 +88,9 @@ defmodule JobQueue.QueueTest do
 
       for {gap, expected} <- Enum.zip(gaps, [40, 80, 160]) do
         assert gap >= expected, "mezera #{gap} ms je kratší než backoff #{expected} ms"
-        assert gap < expected + 150, "mezera #{gap} ms je zbytečně dlouhá (backoff #{expected} ms)"
+
+        assert gap < expected + 150,
+               "mezera #{gap} ms je zbytečně dlouhá (backoff #{expected} ms)"
       end
 
       dead = await_state(q, job.id, :dead)

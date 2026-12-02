@@ -7,7 +7,10 @@ defmodule JobQueue.PersistenceTest do
 
   test "po restartu instance se obnoví naplánované, hotové i mrtvé úlohy", %{queue: q, dir: dir} do
     start_queue(q, dir)
-    {:ok, scheduled} = JobQueue.enqueue(Echo, %{"k" => "v"}, queue: q, schedule_in: 60_000, priority: 3)
+
+    {:ok, scheduled} =
+      JobQueue.enqueue(Echo, %{"k" => "v"}, queue: q, schedule_in: 60_000, priority: 3)
+
     {:ok, done} = JobQueue.enqueue(Echo, %{"n" => 1}, queue: q)
     {:ok, dead} = JobQueue.enqueue(AlwaysFail, %{pid: self()}, queue: q, max_attempts: 1)
     done = await_state(q, done.id, :completed)

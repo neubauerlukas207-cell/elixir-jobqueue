@@ -21,7 +21,8 @@ defmodule JobQueue.Pool do
 
   @doc "Změní počet workerů. Ukončení pracujícího workera znamená nový pokus jeho úlohy."
   @spec resize(GenServer.server(), pos_integer()) :: :ok
-  def resize(pool, size) when is_integer(size) and size > 0, do: GenServer.call(pool, {:resize, size})
+  def resize(pool, size) when is_integer(size) and size > 0,
+    do: GenServer.call(pool, {:resize, size})
 
   @impl true
   def init(opts) do

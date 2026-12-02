@@ -17,7 +17,8 @@ defmodule JobQueue.BackoffTest do
   end
 
   test "jitter rozprostře zpoždění v daném rozsahu" do
-    samples = for _i <- 1..2_000, do: Backoff.delay(3, base_ms: 1_000, max_ms: 60_000, jitter: 0.1)
+    samples =
+      for _i <- 1..2_000, do: Backoff.delay(3, base_ms: 1_000, max_ms: 60_000, jitter: 0.1)
 
     assert Enum.min(samples) >= 3_600
     assert Enum.max(samples) <= 4_400

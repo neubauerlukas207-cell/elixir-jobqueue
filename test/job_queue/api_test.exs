@@ -30,7 +30,8 @@ defmodule JobQueue.APITest do
   end
 
   test "POST /jobs zařadí úlohu a GET /jobs/:id vrátí její stav", %{queue: q, opts: opts} do
-    {status, body} = request(:post, "/jobs", %{worker: "echo", args: %{msg: "ahoj"}, priority: 1}, opts)
+    {status, body} =
+      request(:post, "/jobs", %{worker: "echo", args: %{msg: "ahoj"}, priority: 1}, opts)
 
     assert status == 201
     assert %{"id" => id, "priority" => 1, "worker" => "JobQueue.Workers.Echo"} = body
@@ -50,7 +51,9 @@ defmodule JobQueue.APITest do
 
   test "validace vstupu", %{opts: opts} do
     assert {400, %{"error" => "neplatný JSON"}} = request(:post, "/jobs", "{nope", opts)
-    assert {400, %{"error" => "tělo musí být JSON objekt"}} = request(:post, "/jobs", [1, 2], opts)
+
+    assert {400, %{"error" => "tělo musí být JSON objekt"}} =
+             request(:post, "/jobs", [1, 2], opts)
 
     assert {422, %{"error" => "neznámý worker \"rm\", povolené: echo, flaky"}} =
              request(:post, "/jobs", %{worker: "rm"}, opts)
@@ -72,8 +75,12 @@ defmodule JobQueue.APITest do
              request(:get, "/jobs?state=dead", opts)
 
     assert length(errors) == 2
-    assert {200, %{"state" => "available", "attempt" => 0}} = request(:post, "/jobs/#{id}/retry", opts)
-    assert {400, %{"error" => "neznámý stav" <> _rest}} = request(:get, "/jobs?state=zombie", opts)
+
+    assert {200, %{"state" => "available", "attempt" => 0}} =
+             request(:post, "/jobs/#{id}/retry", opts)
+
+    assert {400, %{"error" => "neznámý stav" <> _rest}} =
+             request(:get, "/jobs?state=zombie", opts)
   end
 
   test "chybové stavy", %{opts: opts} do

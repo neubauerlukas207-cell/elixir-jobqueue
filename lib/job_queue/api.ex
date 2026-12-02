@@ -74,9 +74,14 @@ defmodule JobQueue.API do
 
   post "/jobs/:id/retry" do
     case JobQueue.retry(id, queue(conn)) do
-      {:ok, job} -> send_json(conn, 200, Job.to_map(job))
-      {:error, :not_found} -> send_json(conn, 404, %{error: "úloha #{id} neexistuje"})
-      {:error, :not_dead} -> send_json(conn, 409, %{error: "úloha #{id} není v dead-letter frontě"})
+      {:ok, job} ->
+        send_json(conn, 200, Job.to_map(job))
+
+      {:error, :not_found} ->
+        send_json(conn, 404, %{error: "úloha #{id} neexistuje"})
+
+      {:error, :not_dead} ->
+        send_json(conn, 409, %{error: "úloha #{id} není v dead-letter frontě"})
     end
   end
 

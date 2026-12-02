@@ -39,11 +39,20 @@ defmodule JobQueue.Telemetry do
     label = "[#{inspect(meta.queue)}] #{inspect(job.worker)} #{job.id}"
 
     case event do
-      :enqueue -> Logger.info("#{label} zařazena (priorita #{job.priority})")
-      :start -> Logger.info("#{label} start, pokus #{job.attempt}/#{job.max_attempts}")
-      :stop -> Logger.info("#{label} hotovo za #{ms(measurements.duration)} ms")
-      :exception -> Logger.warning("#{label} selhala (#{meta.kind}): #{meta.reason}#{retry(meta)}")
-      :dead -> Logger.error("#{label} přesunuta do dead-letter fronty")
+      :enqueue ->
+        Logger.info("#{label} zařazena (priorita #{job.priority})")
+
+      :start ->
+        Logger.info("#{label} start, pokus #{job.attempt}/#{job.max_attempts}")
+
+      :stop ->
+        Logger.info("#{label} hotovo za #{ms(measurements.duration)} ms")
+
+      :exception ->
+        Logger.warning("#{label} selhala (#{meta.kind}): #{meta.reason}#{retry(meta)}")
+
+      :dead ->
+        Logger.error("#{label} přesunuta do dead-letter fronty")
     end
   end
 

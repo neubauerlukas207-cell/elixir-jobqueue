@@ -138,7 +138,13 @@ defmodule JobQueue.Queue do
 
   def handle_call(:stats, _from, state) do
     counts = Map.new(Job.states(), &{&1, 0})
-    counts = state.jobs |> Map.values() |> Enum.frequencies_by(& &1.state) |> then(&Map.merge(counts, &1))
+
+    counts =
+      state.jobs
+      |> Map.values()
+      |> Enum.frequencies_by(& &1.state)
+      |> then(&Map.merge(counts, &1))
+
     workers = %{workers: map_size(state.workers), idle_workers: length(state.idle)}
     {:reply, Map.merge(counts, workers), state}
   end
@@ -244,7 +250,10 @@ defmodule JobQueue.Queue do
       # Stav :executing musí být na disku dřív, než úloha začne běžet.
       state = save(%{state | idle: idle, ready: ready}, job)
       send(worker, {:perform, ref, job})
-      emit(state, :start, %{system_time: System.system_time(), queue_time: now - job.run_at}, %{job: job})
+
+      emit(state, :start, %{system_time: System.system_time(), queue_time: now - job.run_at}, %{
+        job: job
+      })
 
       dispatch(%{state | running: Map.put(state.running, worker, run)})
     end
