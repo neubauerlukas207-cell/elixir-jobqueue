@@ -1,0 +1,23 @@
+# Mix build a závislosti
+/_build/
+/deps/
+/cover/
+/doc/
+erl_crash.dump
+*.ez
+/tmp/
+
+# Data fronty (DETS)
+/data/
+*.dets
+
+# Editor a systém
+.elixir_ls/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Tajné soubory
+.env
+.claude/settings.local.json
