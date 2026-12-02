@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OTP_VERSION: "27"
+  ELIXIR_VERSION: "1.17"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: ${{ env.OTP_VERSION }}
+          elixir-version: ${{ env.ELIXIR_VERSION }}
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            deps
+            _build
+          key: mix-${{ runner.os }}-${{ env.OTP_VERSION }}-${{ env.ELIXIR_VERSION }}-${{ hashFiles('mix.lock') }}
+          restore-keys: mix-${{ runner.os }}-${{ env.OTP_VERSION }}-${{ env.ELIXIR_VERSION }}-
+
+      - run: mix deps.get
+      - run: mix compile --warnings-as-errors
+
+      - name: Formát (mix format)
+        run: |
+          if ! mix format --check-formatted; then
+            mix format
+            git diff > format.patch
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: format-patch
+          path: format.patch
+
+      - name: Lint (Credo)
+        run: mix credo --strict
+
+      - name: Testy (ExUnit)
+        run: mix test --warnings-as-errors
+
+      - name: Smoke test (aplikace + HTTP API + restart)
+        env:
+          MIX_ENV: dev
+        run: |
+          mix compile
+          LOG=smoke.log bash scripts/smoke.sh
+      - name: Log aplikace ze smoke testu
+        if: always()
+        run: |
+          {
+            echo '### Log aplikace ze smoke testu'
+            echo '```'
+            tail -n 40 smoke.log 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mix-lock
+          path: mix.lock
